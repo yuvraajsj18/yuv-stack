@@ -1,0 +1,4 @@
+interface:
+  display_name: "Don't Write Like AI"
+  short_description: "Audit and revise AI-sounding writing"
+  default_prompt: "Use $dont-write-like-ai to audit this draft for AI-writing tells and rewrite it in a more specific human voice."

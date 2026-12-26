@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generic grouped runtime flow</title>
+    <style>
+      :root {
+        --bg: #0b0b12;
+        --dot: rgba(96, 96, 116, 0.24);
+        --card: #15151d;
+        --border: #41414c;
+        --divider: #393943;
+        --primary: #f3f2f5;
+        --secondary: #aaa8b2;
+        --tertiary: #83818c;
+        --icon: #c5c3cb;
+        --connector: #6d6c78;
+        --label-bg: #0b0b12;
+        --accent: #6e7cf6;
+        --positive: #35b86b;
+        --warning: #e38a3f;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      }
+      body[data-theme="light"] {
+        --bg: #f8f8fa;
+        --dot: rgba(101, 105, 119, 0.2);
+        --card: #ffffff;
+        --border: #d5d7df;
+        --divider: #e0e1e7;
+        --primary: #17171c;
+        --secondary: #626570;
+        --tertiary: #7a7d87;
+        --icon: #4e515b;
+        --connector: #9da0aa;
+        --label-bg: #f8f8fa;
+        --accent: #5563d7;
+        --positive: #258d50;
+        --warning: #bd672d;
+        --shadow: 0 6px 20px rgba(32, 33, 40, 0.055);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1600px;
+        height: 900px;
+        margin: 0;
+        overflow: hidden;
+        font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body { color: var(--primary); background: var(--bg); }
+      .canvas {
+        position: relative;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background-color: var(--bg);
+        background-image: radial-gradient(circle, var(--dot) 1.15px, transparent 1.3px);
+        background-position: 12px 12px;
+        background-size: 28px 28px;
+      }
+      .canvas::after {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        content: "";
+        pointer-events: none;
+        background:
+          linear-gradient(to bottom, var(--bg) 0%, transparent 10%, transparent 92%, var(--bg) 100%),
+          linear-gradient(to right, var(--bg) 0%, transparent 5%, transparent 95%, var(--bg) 100%);
+        opacity: 0.74;
+      }
+      .breadcrumb {
+        position: absolute;
+        top: 38px;
+        z-index: 4;
+        width: 100%;
+        color: var(--tertiary);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.2em;
+        text-align: center;
+        white-space: pre;
+      }
+      .connectors {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 1600px;
+        height: 900px;
+        color: var(--connector);
+      }
+      .connector {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-dasharray: 6 7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .boundary {
+        position: absolute;
+        top: 220px;
+        left: 50px;
+        z-index: 2;
+        width: 1500px;
+        height: 320px;
+        border: 1px dashed var(--connector);
+        border-radius: 22px;
+      }
+      .boundary-label {
+        position: absolute;
+        top: 18px;
+        left: 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--secondary);
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .card {
+        position: absolute;
+        z-index: 3;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .source-card {
+        top: 76px;
+        left: 80px;
+        display: flex;
+        width: 300px;
+        height: 108px;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 22px;
+      }
+      .runtime-card { top: 310px; width: 300px; height: 160px; padding: 20px; }
+      .receiver-card { left: 80px; }
+      .coordinator-card { left: 460px; }
+      .worker-card { left: 840px; }
+      .state-card { left: 1220px; }
+      .outcome-card {
+        top: 610px;
+        display: flex;
+        width: 300px;
+        height: 120px;
+        align-items: center;
+        gap: 17px;
+        padding: 20px 22px;
+      }
+      .automated-card { left: 150px; }
+      .review-card { left: 650px; }
+      .record-card { left: 1150px; }
+      .notify-card {
+        top: 775px;
+        left: 650px;
+        display: flex;
+        width: 300px;
+        height: 92px;
+        align-items: center;
+        gap: 17px;
+        padding: 17px 22px;
+      }
+      .head { display: flex; height: 55px; align-items: center; gap: 14px; }
+      .title { font-size: 20px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.12; }
+      .copy { margin-top: 7px; color: var(--secondary); font-size: 15px; line-height: 1.35; }
+      .divider { height: 1px; margin: 8px 0 12px; background: var(--divider); }
+      .icon-box {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+      }
+      .icon {
+        width: 27px;
+        height: 27px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .boundary-label .icon { width: 29px; height: 29px; color: var(--icon); }
+      .outcome-icon { width: 52px; height: 52px; flex: 0 0 52px; }
+      .outcome-icon.positive { color: var(--positive); }
+      .outcome-icon.warning { color: var(--warning); }
+      .outcome-icon.neutral { color: var(--icon); }
+      .edge-label {
+        position: absolute;
+        z-index: 4;
+        padding: 2px 6px;
+        border-radius: 5px;
+        color: var(--secondary);
+        background: var(--label-bg);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .request-label { top: 338px; left: 764px; }
+      .result-label { top: 422px; left: 765px; }
+      .state-label { top: 348px; left: 1162px; }
+    </style>
+  </head>
+  <body>
+    <main class="canvas" aria-label="Generic grouped runtime flow">
+      <div class="breadcrumb">EVENT   →   RECEIVE   →   COORDINATE   →   EXECUTE   →   RESPOND</div>
+
+      <svg class="connectors" viewBox="0 0 1600 900" aria-hidden="true">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 8 4 0 8z" fill="currentColor"></path></marker>
+          <marker id="arrow-start" markerWidth="8" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M8 0 0 4 8 8z" fill="currentColor"></path></marker>
+        </defs>
+        <path class="connector" d="M230 184 V310" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M380 390 H460" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M760 350 H840" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M840 430 H760" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M1140 390 H1220" marker-start="url(#arrow-start)" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M610 470 V570"></path>
+        <path class="connector" d="M300 570 H1300"></path>
+        <path class="connector" d="M300 570 V610" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M800 570 V610" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M1300 570 V610" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M800 730 V775" marker-end="url(#arrow)"></path>
+      </svg>
+
+      <article class="card source-card">
+        <span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><path d="M4 23h5l4-13 6 18 4-11h5"></path></svg></span>
+        <div><div class="title">Event Source</div><div class="copy">Webhook or message</div></div>
+      </article>
+
+      <section class="boundary" aria-label="Application environment">
+        <div class="boundary-label"><svg class="icon" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="7" rx="2"></rect><rect x="4" y="13" width="24" height="7" rx="2"></rect><rect x="4" y="22" width="24" height="7" rx="2"></rect><circle cx="9" cy="7.5" r="1" fill="currentColor" stroke="none"></circle><circle cx="9" cy="16.5" r="1" fill="currentColor" stroke="none"></circle><circle cx="9" cy="25.5" r="1" fill="currentColor" stroke="none"></circle></svg><span>Application Environment</span></div>
+      </section>
+
+      <article class="card runtime-card receiver-card">
+        <div class="head"><span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><path d="M5 8h22v16H5zM10 13h12M10 19h8"></path></svg></span><div class="title">Event Receiver</div></div>
+        <div class="divider"></div><div class="copy">Validates and forwards input</div>
+      </article>
+      <article class="card runtime-card coordinator-card">
+        <div class="head"><span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><circle cx="16" cy="7" r="3"></circle><circle cx="7" cy="24" r="3"></circle><circle cx="25" cy="24" r="3"></circle><path d="M14 10 9 21M18 10l5 11M10 24h12"></path></svg></span><div class="title">Coordinator</div></div>
+        <div class="divider"></div><div class="copy">Filters and dispatches work</div>
+      </article>
+      <article class="card runtime-card worker-card">
+        <div class="head"><span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><path d="M6 7h20v18H6zM10 12h12M10 17h8M10 22h5"></path></svg></span><div class="title">Worker</div></div>
+        <div class="divider"></div><div class="copy">Executes the task<br />Returns a result</div>
+      </article>
+      <article class="card runtime-card state-card">
+        <div class="head"><span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><ellipse cx="16" cy="8" rx="10" ry="4"></ellipse><path d="M6 8v16c0 2 4 4 10 4s10-2 10-4V8M6 16c0 2 4 4 10 4s10-2 10-4"></path></svg></span><div class="title">State Store</div></div>
+        <div class="divider"></div><div class="copy">Current context<br />Past results</div>
+      </article>
+
+      <span class="edge-label request-label">request →</span>
+      <span class="edge-label result-label">← result</span>
+      <span class="edge-label state-label">read + write</span>
+
+      <article class="card outcome-card automated-card">
+        <svg class="icon outcome-icon positive" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"></circle><path d="m19 30 7 7 15-17"></path></svg>
+        <div><div class="title">Automated Action</div><div class="copy">Approved operation</div></div>
+      </article>
+      <article class="card outcome-card review-card">
+        <svg class="icon outcome-icon warning" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"></circle><circle cx="30" cy="22" r="7"></circle><path d="M17 43c2-8 8-12 13-12s11 4 13 12"></path></svg>
+        <div><div class="title">Human Review</div><div class="copy">Decision required</div></div>
+      </article>
+      <article class="card outcome-card record-card">
+        <svg class="icon outcome-icon neutral" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"></circle><path d="M20 19h20v22H20zM25 26h10M25 32h10"></path></svg>
+        <div><div class="title">Record Only</div><div class="copy">No action required</div></div>
+      </article>
+      <article class="card notify-card">
+        <span class="icon-box"><svg class="icon" viewBox="0 0 32 32"><path d="M6 23h20l-3-4v-7a7 7 0 0 0-14 0v7zM13 27h6"></path></svg></span>
+        <div><div class="title">On-call Team</div><div class="copy">Receives the review request</div></div>
+      </article>
+    </main>
+    <script>
+      document.body.dataset.theme = new URLSearchParams(location.search).get("theme") || "dark";
+    </script>
+  </body>
+</html>

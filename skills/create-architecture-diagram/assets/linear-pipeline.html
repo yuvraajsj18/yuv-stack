@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generic linear architecture pipeline</title>
+    <style>
+      :root {
+        --bg: #0b0b12;
+        --dot: rgba(96, 96, 116, 0.24);
+        --card: #15151d;
+        --border: #41414c;
+        --divider: #393943;
+        --primary: #f3f2f5;
+        --secondary: #aaa8b2;
+        --tertiary: #83818c;
+        --icon: #c5c3cb;
+        --connector: #6d6c78;
+        --accent: #6e7cf6;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      }
+
+      body[data-theme="light"] {
+        --bg: #f8f8fa;
+        --dot: rgba(101, 105, 119, 0.2);
+        --card: #ffffff;
+        --border: #d5d7df;
+        --divider: #e0e1e7;
+        --primary: #17171c;
+        --secondary: #626570;
+        --tertiary: #7a7d87;
+        --icon: #4e515b;
+        --connector: #9da0aa;
+        --accent: #5563d7;
+        --shadow: 0 6px 20px rgba(32, 33, 40, 0.055);
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1600px;
+        height: 900px;
+        margin: 0;
+        overflow: hidden;
+        font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body { color: var(--primary); background: var(--bg); }
+
+      .canvas {
+        position: relative;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background-color: var(--bg);
+        background-image: radial-gradient(circle, var(--dot) 1.15px, transparent 1.3px);
+        background-position: 12px 12px;
+        background-size: 28px 28px;
+      }
+      .canvas::after {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        content: "";
+        pointer-events: none;
+        background:
+          linear-gradient(to bottom, var(--bg) 0%, transparent 13%, transparent 87%, var(--bg) 100%),
+          linear-gradient(to right, var(--bg) 0%, transparent 7%, transparent 93%, var(--bg) 100%);
+        opacity: 0.72;
+      }
+
+      .breadcrumb {
+        position: absolute;
+        z-index: 3;
+        top: 112px;
+        width: 100%;
+        color: var(--tertiary);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.2em;
+        text-align: center;
+        white-space: pre;
+      }
+
+      .connectors {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 1600px;
+        height: 900px;
+        color: var(--connector);
+      }
+      .connector {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-dasharray: 6 7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cards {
+        position: absolute;
+        top: 220px;
+        left: 57px;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(5, 270px);
+        gap: 34px;
+      }
+      .card {
+        width: 270px;
+        height: 230px;
+        padding: 22px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .card-header {
+        display: flex;
+        height: 62px;
+        align-items: center;
+        gap: 15px;
+      }
+      .stage-icon {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+      }
+      .icon {
+        width: 27px;
+        height: 27px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .title {
+        color: var(--primary);
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+      }
+      .divider { height: 1px; margin: 13px 0 18px; background: var(--divider); }
+      .copy {
+        color: var(--secondary);
+        font-size: 15px;
+        font-weight: 430;
+        line-height: 1.45;
+      }
+      .micro-list { display: grid; gap: 12px; }
+      .micro-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--secondary);
+        font-size: 14px;
+        line-height: 1.2;
+      }
+      .micro-item .icon { width: 21px; height: 21px; flex: 0 0 21px; color: var(--icon); }
+
+      .policy {
+        position: absolute;
+        top: 560px;
+        left: 440px;
+        z-index: 2;
+        width: 720px;
+        height: 190px;
+        padding: 20px 22px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .policy-header { display: flex; height: 62px; align-items: center; gap: 14px; }
+      .policy-title { font-size: 20px; font-weight: 650; letter-spacing: -0.025em; }
+      .policy-copy { margin-top: 6px; color: var(--secondary); font-size: 14px; }
+      .policy-divider { height: 1px; margin: 8px 0 14px; background: var(--divider); }
+      .policy-items { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .policy-item {
+        display: flex;
+        min-width: 0;
+        height: 45px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        color: var(--secondary);
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      .policy-item + .policy-item { border-left: 1px solid var(--divider); }
+      .policy-item:first-child { padding-left: 0; }
+      .policy-item:last-child { padding-right: 0; }
+      .policy-item .icon { width: 20px; height: 20px; flex: 0 0 20px; color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main class="canvas" aria-label="Generic linear architecture pipeline">
+      <div class="breadcrumb">SIGNAL   →   INGEST   →   ROUTE   →   PROCESS   →   RESPOND</div>
+
+      <svg class="connectors" viewBox="0 0 1600 900" aria-hidden="true">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M0 0 8 4 0 8z" fill="currentColor"></path>
+          </marker>
+        </defs>
+        <path class="connector" d="M327 335 H361" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M631 335 H665" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M935 335 H969" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M1239 335 H1273" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M800 450 V510 H952 V560" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M1104 450 V510 H952"></path>
+      </svg>
+
+      <section class="cards">
+        <article class="card">
+          <div class="card-header">
+            <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><path d="M4 23h5l4-13 6 18 4-11h5"></path></svg></span>
+            <div class="title">Signal Source</div>
+          </div>
+          <div class="divider"></div>
+          <div class="copy">Metrics, logs, and events enter the system.</div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><path d="M5 8h22v16H5zM10 13h12M10 19h8"></path></svg></span>
+            <div class="title">Event Gateway</div>
+          </div>
+          <div class="divider"></div>
+          <div class="copy">Validates and normalizes incoming payloads.</div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><circle cx="16" cy="7" r="3"></circle><circle cx="7" cy="24" r="3"></circle><circle cx="25" cy="24" r="3"></circle><path d="M14 10 9 21M18 10l5 11M10 24h12"></path></svg></span>
+            <div class="title">Workflow Router</div>
+          </div>
+          <div class="divider"></div>
+          <div class="micro-list">
+            <div class="micro-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7z"></path></svg><span>Applies routing rules</span></div>
+            <div class="micro-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5"></path></svg><span>Dispatches work</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><path d="M6 7h20v18H6zM10 12h12M10 17h8M10 22h5"></path></svg></span>
+            <div class="title">Processing Service</div>
+          </div>
+          <div class="divider"></div>
+          <div class="copy">Runs the selected workflow and records its result.</div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"></circle><path d="m10 16 4 4 8-9"></path></svg></span>
+            <div class="title">Response</div>
+          </div>
+          <div class="divider"></div>
+          <div class="micro-list">
+            <div class="micro-item"><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8"></path></svg><span>Log the result</span></div>
+            <div class="micro-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20h4"></path></svg><span>Notify an owner</span></div>
+            <div class="micro-item"><svg class="icon" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"></path></svg><span>Run an approved action</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="policy">
+        <div class="policy-header">
+          <span class="stage-icon"><svg class="icon" viewBox="0 0 32 32"><path d="M16 4 27 8v7c0 7-5 11-11 14C10 26 5 22 5 15V8z"></path><path d="m11 16 3 3 7-8"></path></svg></span>
+          <div><div class="policy-title">Policy Boundary</div><div class="policy-copy">Controls what automation can read, write, and change</div></div>
+        </div>
+        <div class="policy-divider"></div>
+        <div class="policy-items">
+          <div class="policy-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10h8"></path></svg><span>Read service state</span></div>
+          <div class="policy-item"><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h5"></path></svg><span>Write audit event</span></div>
+          <div class="policy-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z"></path></svg><span>Notify on-call</span></div>
+          <div class="policy-item"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h6"></path></svg><span>Update a ticket</span></div>
+        </div>
+      </section>
+    </main>
+    <script>
+      document.body.dataset.theme = new URLSearchParams(location.search).get("theme") || "dark";
+    </script>
+  </body>
+</html>

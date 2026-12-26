@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Architecture Diagram"
+  short_description: "Create precise diagrams for any visual identity"
+  default_prompt: "Use $create-architecture-diagram to turn this system description into matching dark and light architecture diagrams."

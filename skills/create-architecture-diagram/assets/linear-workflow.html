@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generic linear-mode architecture workflow</title>
+    <style>
+      :root {
+        --bg: #101113;
+        --card: #1d1e21;
+        --border: #292a2d;
+        --boundary: #3b3d41;
+        --primary: #c5ccd6;
+        --secondary: #888d94;
+        --tertiary: #5b5e64;
+        --connector: #484b50;
+        --accent: #26913f;
+      }
+      body[data-theme="light"] {
+        --bg: #f7f7f8;
+        --card: #ffffff;
+        --border: #e2e3e5;
+        --boundary: #c9cbcf;
+        --primary: #303238;
+        --secondary: #767a80;
+        --tertiary: #a0a3a8;
+        --connector: #9fa3a8;
+        --accent: #1d8f3b;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1600px;
+        height: 900px;
+        margin: 0;
+        overflow: hidden;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        -webkit-font-smoothing: antialiased;
+      }
+      body { color: var(--primary); background: var(--bg); }
+      .canvas {
+        position: relative;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .connectors {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 1600px;
+        height: 900px;
+        color: var(--connector);
+      }
+      .connector {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .origin { fill: currentColor; }
+      .boundary {
+        position: absolute;
+        z-index: 2;
+        border: 1px dashed var(--boundary);
+        border-radius: 22px;
+      }
+      .source-boundary { top: 220px; left: 86px; width: 490px; height: 476px; }
+      .target-boundary { top: 270px; left: 1252px; width: 292px; height: 430px; }
+      .boundary-label {
+        position: absolute;
+        top: 31px;
+        left: 42px;
+        color: var(--tertiary);
+        font-size: 23px;
+        font-weight: 500;
+        letter-spacing: 0.045em;
+        line-height: 1;
+      }
+      .card {
+        position: absolute;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: var(--card);
+      }
+      .event-card {
+        left: 107px;
+        width: 448px;
+        height: 112px;
+        padding: 20px 25px;
+      }
+      .event-one { top: 300px; }
+      .event-two { top: 432px; }
+      .event-three { top: 564px; }
+      .service-card {
+        top: 400px;
+        left: 777px;
+        width: 300px;
+        height: 98px;
+        gap: 18px;
+        padding: 0 27px;
+      }
+      .agent-card {
+        left: 1272px;
+        width: 252px;
+        height: 86px;
+        gap: 17px;
+        padding: 0 25px;
+      }
+      .agent-one { top: 354px; }
+      .agent-two { top: 456px; }
+      .agent-three { top: 558px; }
+      .event-content { display: grid; width: 100%; grid-template-columns: 34px 1fr; column-gap: 17px; row-gap: 8px; align-items: center; }
+      .icon {
+        width: 30px;
+        height: 30px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .event-icon { grid-row: 1; color: var(--accent); }
+      .title {
+        color: var(--primary);
+        font-size: 22px;
+        font-weight: 550;
+        letter-spacing: 0.025em;
+        line-height: 1.05;
+        text-transform: uppercase;
+      }
+      .description {
+        grid-column: 2;
+        color: var(--tertiary);
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: 0.025em;
+        line-height: 1.05;
+        text-transform: uppercase;
+      }
+      .service-icon, .agent-icon { flex: 0 0 auto; color: var(--primary); }
+      .agent-title { font-size: 20px; white-space: nowrap; }
+      .ellipsis {
+        position: absolute;
+        top: 666px;
+        left: 1298px;
+        z-index: 3;
+        color: var(--tertiary);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas" aria-label="Generic linear-mode architecture workflow">
+      <svg class="connectors" viewBox="0 0 1600 900" aria-hidden="true">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M0 0 8 4 0 8z" fill="currentColor"></path>
+          </marker>
+        </defs>
+        <circle class="origin" cx="596" cy="356" r="4"></circle>
+        <circle class="origin" cx="596" cy="488" r="4"></circle>
+        <circle class="origin" cx="596" cy="620" r="4"></circle>
+        <circle class="origin" cx="1097" cy="449" r="4"></circle>
+        <path class="connector" d="M596 356 H634 C704 356 705 449 757 449 H777" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M596 488 H777" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M596 620 H634 C704 620 705 449 757 449 H777" marker-end="url(#arrow)"></path>
+        <path class="connector" d="M1097 449 H1252" marker-end="url(#arrow)"></path>
+      </svg>
+
+      <section class="boundary source-boundary" aria-label="Input group">
+        <div class="boundary-label">INBOX</div>
+      </section>
+
+      <article class="card event-card event-one">
+        <div class="event-content">
+          <svg class="icon event-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"></circle><path d="M16 5v22"></path></svg>
+          <div class="title">Notification 1</div>
+          <div class="description">New event received</div>
+        </div>
+      </article>
+      <article class="card event-card event-two">
+        <div class="event-content">
+          <svg class="icon event-icon" viewBox="0 0 32 32"><circle cx="7" cy="8" r="3"></circle><circle cx="25" cy="24" r="3"></circle><path d="M10 8h7a6 6 0 0 1 6 6v7M7 11v16"></path></svg>
+          <div class="title">Notification 2</div>
+          <div class="description">Change approved</div>
+        </div>
+      </article>
+      <article class="card event-card event-three">
+        <div class="event-content">
+          <svg class="icon event-icon" viewBox="0 0 32 32"><path d="m6 5 21 10-10 4-4 9z"></path></svg>
+          <div class="title">Notification 3</div>
+          <div class="description">Input required</div>
+        </div>
+      </article>
+
+      <article class="card service-card">
+        <svg class="icon service-icon" viewBox="0 0 32 32"><path d="M4 16h8M12 16l6-8h9M12 16h15M12 16l6 8h9"></path></svg>
+        <div class="title">Routing layer</div>
+      </article>
+
+      <section class="boundary target-boundary" aria-label="Destination group">
+        <div class="boundary-label">AGENTS</div>
+      </section>
+
+      <article class="card agent-card agent-one">
+        <svg class="icon agent-icon" viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="16" rx="3"></rect><path d="m11 13 3 3-3 3M17 19h5"></path></svg>
+        <div class="title agent-title">Agent A</div>
+      </article>
+      <article class="card agent-card agent-two">
+        <svg class="icon agent-icon" viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="16" rx="3"></rect><path d="M11 13h10M11 18h6"></path></svg>
+        <div class="title agent-title">Agent B</div>
+      </article>
+      <article class="card agent-card agent-three">
+        <svg class="icon agent-icon" viewBox="0 0 32 32"><rect x="6" y="8" width="20" height="16" rx="3"></rect><path d="m11 16 3 3 6-6"></path></svg>
+        <div class="title agent-title">Agent C</div>
+      </article>
+      <div class="ellipsis">...</div>
+    </main>
+    <script>
+      document.body.dataset.theme = new URLSearchParams(location.search).get("theme") || "dark";
+    </script>
+  </body>
+</html>
