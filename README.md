@@ -25,13 +25,13 @@ npx skills add yuvraajsj18/yuv-stack --skill review-loop  # just one
 ## Skills by other people that I use heavily
 
 **I did not write these.** They are copied here, with their licences, so you can
-install my whole setup at once. Go to the original for the latest version, and
+install my whole setup at once. They are unchanged unless marked **Adapted**. Go to the original for the latest version, and
 give the author a star.
 
 | Skill | By | What I use it for |
 |---|---|---|
-| [`full-stop`](skills/full-stop) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Takes a change to a PR that is ready for me to merge. |
-| [`full-send`](skills/full-send) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Same, but merges it too. |
+| [`full-stop`](skills/full-stop) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Takes a change to a PR that is ready for me to merge. **Adapted:** I added a list of decisions and assumptions at the end, split into one-way and two-way doors, and a stop before one-way doors. |
+| [`full-send`](skills/full-send) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Same, but merges it too. **Adapted** in the same way. |
 | [`file-pr`](skills/file-pr) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Short PRs that lead with the problem. |
 | [`babysit-pr`](skills/babysit-pr) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Watches a PR through CI and review. `full-stop` and `full-send` need it. |
 | [`leaving-pr-comments`](skills/leaving-pr-comments) | [Theo Browne, tstack](https://github.com/t3dotgg/tstack) | Formats comments an agent posts for me. |

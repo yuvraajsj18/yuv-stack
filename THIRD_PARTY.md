@@ -1,13 +1,14 @@
 # Third-party skills
 
 These skills are unmodified copies, apart from an added `LICENSE` file.
-`review-loop` is the exception: it is adapted from tstack's `sol-loop`.
+The exceptions are adapted from tstack: `review-loop` (from `sol-loop`),
+`full-stop` and `full-send`.
 
 | Skill | Source | Commit | Licence |
 |---|---|---|---|
 | `review-loop` (adapted) | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/sol-loop) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
-| `full-stop` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/full-stop) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
-| `full-send` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/full-send) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
+| `full-stop` (adapted) | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/full-stop) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
+| `full-send` (adapted) | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/full-send) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
 | `file-pr` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/file-pr) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
 | `babysit-pr` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/babysit-pr) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |
 | `leaving-pr-comments` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/leaving-pr-comments) | `b4260d8` | MIT, Copyright (c) 2026 Theo Browne |

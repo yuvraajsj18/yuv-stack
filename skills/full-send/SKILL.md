@@ -34,7 +34,8 @@ Only assume this autonomy when the user explicitly says "full send".
 5. **Merge:** When the merge gate passes, merge via the repo's normal method
    (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub
    shows the PR as merged.
-6. **Report:** Share the PR link, merge commit, proof, and decisions made.
+6. **Report:** Share the PR link, merge commit, proof, and your
+   [decisions and assumptions](#decisions-and-assumptions).
 
 ## Merge gate
 
@@ -52,5 +53,29 @@ All true on the latest commit:
 If blocked (cannot prove the change, merge gate cannot pass, ambiguous goal,
 obsolete PR, or out-of-scope action like prod/data deletion), stop watching the
 PR and use the harness question tool with the PR link, blocker, and options
-(recommendation first). Decide everything else yourself and list those calls in
-the final report.
+(recommendation first).
+
+If you reach a one-way door the user has not already approved, ask before going
+through it. Saying "full send" already approves the merge and the permissions
+above. Decide everything else yourself and list it under
+[Decisions and assumptions](#decisions-and-assumptions).
+
+## Decisions and assumptions
+
+End the final report by listing every choice and assumption you made that the
+user did not specify. Group them:
+
+- **One-way doors (Type 1):** hard or impossible to reverse, such as data
+  migrations, deleted data, public APIs, or anything already sent or published.
+  For each, say what you chose, why, what else you considered, and what undoing
+  it would take.
+- **Two-way doors (Type 2):** easy to change later. Give each one line: what you
+  chose and how to change it.
+
+Mark each item as a choice or an assumption. Put one-way doors first. If you
+can't tell which group an item belongs to, treat it as one-way. If a group is
+empty, write "None".
+
+---
+
+Adapted from `full-send` in [tstack](https://github.com/t3dotgg/tstack) by Theo Browne (MIT).

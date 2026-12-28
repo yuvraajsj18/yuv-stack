@@ -52,7 +52,31 @@ editing:
 ## Handoff and blockers
 
 Report: PR link, head SHA, readiness state (ready / waiting on human approval /
-blocked), proof, review outcome, risks, and explicit confirmation that the PR
-is open, unmerged, and whether it is draft/WIP. If blocked (cannot prove,
+blocked), proof, review outcome, risks, explicit confirmation that the PR
+is open, unmerged, and whether it is draft/WIP, and your
+[decisions and assumptions](#decisions-and-assumptions). If blocked (cannot prove,
 ambiguous goal, obsolete PR, or out-of-scope action), stop watching and ask the
 user with the question tool (recommendation first).
+
+If you reach a one-way door the user has not already approved, ask before going
+through it. The permissions above are already approved.
+
+## Decisions and assumptions
+
+End the final report by listing every choice and assumption you made that the
+user did not specify. Group them:
+
+- **One-way doors (Type 1):** hard or impossible to reverse, such as data
+  migrations, deleted data, public APIs, or anything already sent or published.
+  For each, say what you chose, why, what else you considered, and what undoing
+  it would take.
+- **Two-way doors (Type 2):** easy to change later. Give each one line: what you
+  chose and how to change it.
+
+Mark each item as a choice or an assumption. Put one-way doors first. If you
+can't tell which group an item belongs to, treat it as one-way. If a group is
+empty, write "None".
+
+---
+
+Adapted from `full-stop` in [tstack](https://github.com/t3dotgg/tstack) by Theo Browne (MIT).
