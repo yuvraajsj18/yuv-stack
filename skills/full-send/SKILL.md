@@ -56,8 +56,9 @@ PR and use the harness question tool with the PR link, blocker, and options
 (recommendation first).
 
 If you reach a one-way door the user has not already approved, ask before going
-through it. Saying "full send" already approves the merge and the permissions
-above. Decide everything else yourself and list it under
+through it. Merging is not one of these: "full send" already approves it, so once
+the merge gate passes, merge without asking. The permissions above are approved
+too. Decide everything else yourself and list it under
 [Decisions and assumptions](#decisions-and-assumptions).
 
 ## Decisions and assumptions
